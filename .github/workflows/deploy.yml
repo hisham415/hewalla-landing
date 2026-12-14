@@ -94,23 +94,23 @@ jobs:
                 # Remove any line containing landing.hewalla.com and the server blocks around it
                 # Create a Python script to properly parse and clean the file
                 python3 << 'PYTHON_SCRIPT'
-import re
+            import re
 
-with open('/etc/nginx/sites-available/hewalla.com', 'r') as f:
-    content = f.read()
+            with open('/etc/nginx/sites-available/hewalla.com', 'r') as f:
+                content = f.read()
 
-# Remove any server blocks containing landing.hewalla.com
-# Pattern to match server blocks
-pattern = r'(?:# HTTP server[^\n]*\n)?server\s*{[^}]*landing\.hewalla\.com[^}]*}(?:\s*\n)?'
-cleaned = re.sub(pattern, '', content, flags=re.DOTALL)
+            # Remove any server blocks containing landing.hewalla.com
+            # Pattern to match server blocks
+            pattern = r'(?:# HTTP server[^\n]*\n)?server\s*{[^}]*landing\.hewalla\.com[^}]*}(?:\s*\n)?'
+            cleaned = re.sub(pattern, '', content, flags=re.DOTALL)
 
-# Also remove the "# HTTPS server for Landing Page" comment and its block
-pattern2 = r'# HTTPS server for Landing Page\s*\nserver\s*{(?:[^{}]|{[^{}]*})*}'
-cleaned = re.sub(pattern2, '', cleaned, flags=re.DOTALL)
+            # Also remove the "# HTTPS server for Landing Page" comment and its block
+            pattern2 = r'# HTTPS server for Landing Page\s*\nserver\s*{(?:[^{}]|{[^{}]*})*}'
+            cleaned = re.sub(pattern2, '', cleaned, flags=re.DOTALL)
 
-with open('/etc/nginx/sites-available/hewalla.com', 'w') as f:
-    f.write(cleaned)
-PYTHON_SCRIPT
+            with open('/etc/nginx/sites-available/hewalla.com', 'w') as f:
+                f.write(cleaned)
+            PYTHON_SCRIPT
               fi
             fi
             
