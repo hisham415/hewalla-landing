@@ -1,13 +1,47 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logoIcon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>hewala-landing</title>
+    <title>Hewala — Send money from Europe to Sudan</title>
+    <meta
+      name="description"
+      content="Send euros from any EEA country to a bank account in Sudan. See the exchange rate, the fee and exactly what your recipient gets before you pay."
+    />
+    <meta name="theme-color" content="#003479" />
+    <link rel="icon" type="image/svg+xml" href="/logoIcon.svg" />
+    <link rel="apple-touch-icon" href="/logoIcon.svg" />
+    <link rel="canonical" href="%SITE_URL%/" />
+    <link rel="alternate" hreflang="en" href="%SITE_URL%/?lang=en" />
+    <link rel="alternate" hreflang="ar" href="%SITE_URL%/?lang=ar" />
+    <link rel="alternate" hreflang="x-default" href="%SITE_URL%/" />
+
+    <!-- Link previews (WhatsApp, Facebook, X, LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hewala" />
+    <meta property="og:title" content="Hewala — Send money from Europe to Sudan" />
+    <meta
+      property="og:description"
+      content="Send euros from any EEA country to a bank account in Sudan. See the exchange rate, the fee and exactly what your recipient gets before you pay."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/img/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" as="image" href="/img/hero-phone.webp" type="image/webp" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="font-family: sans-serif; padding: 24px">
+        Hewala: send money from Europe to Sudan. Please turn on JavaScript, or open
+        <a href="https://app.hewalla.com/signup">app.hewalla.com</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

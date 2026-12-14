@@ -18,6 +18,14 @@
 }
 
 @theme {
+  /* Brand (the colours the landing page already used) */
+  --color-brand-navy: #003479;
+  --color-brand-ink: #133a78;
+  --color-brand-blue: #377dff;
+  --color-brand-sky: #cfe0ff;
+  --color-brand-mist: #eef4ff;
+  --color-whatsapp: #128c4b;
+
   /* Breakpoints */
   --breakpoint-3xl: 120rem;
 
@@ -127,4 +135,47 @@
   --color-neutral-700: #777777;
   --color-neutral-800: #606060;
   --color-neutral-default: #d0dce9;
+}
+
+/* Page-wide behaviour */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  font-family: var(--font-sans);
+  color: var(--color-primary-digital-black);
+  background: #fff;
+}
+
+/* Arabic: Inter has no Arabic letters, so use the system's Arabic font (like the
+   web app), and never squeeze letters together: letter-spacing breaks the joins. */
+:lang(ar) body {
+  font-family: InterVar, "Segoe UI", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
+}
+[dir="rtl"] .tracking-tight,
+[dir="rtl"] .tracking-tighter {
+  letter-spacing: normal;
+}
+
+/* Amounts and phone numbers stay left-to-right inside Arabic text. */
+.ltr-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-blue);
+  outline-offset: 2px;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
 }

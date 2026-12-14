@@ -1,57 +1,38 @@
-type Props = {
-  /** Single composite image (H + flags) from /public */
-  artSrc: string; // e.g. "/art/h-flags.png"
-  artAlt?: string; // accessible alt (or "" if decorative)
+import { useLanguage } from "../i18n/LanguageContext";
 
-  /** Heading and body */
-  title: string; // e.g. "REDEFINING GLOBAL MONEY MOVEMENT."
-  subtitle: string; // supporting line
+// The flags are the EEA countries customers send from (Germany, France, Spain,
+// the Netherlands) and Sudan, where the money arrives. The original artwork
+// (design-sources/countries-group.svg, with the UK and Egypt) is kept in the repo.
+export default function GlobalMovement() {
+  const { copy } = useLanguage();
+  const { global } = copy;
 
-  /** Optional container width */
-  maxWidthClassName?: string; // default 1100px
-};
-
-export default function GlobalMovement({
-  artSrc,
-  artAlt = "Hewala logo surrounded by country flags",
-  title,
-  subtitle,
-}: Props) {
   return (
-    <section
-      aria-labelledby="global-movement-title"
-      className="relative bg-white"
-    >
-      <div className={`px-4 sm:px-6 lg:px-10 py-10 `}>
+    <section aria-labelledby="global-title" className="relative bg-white">
+      <div className="px-4 py-12 sm:px-6 lg:px-10">
         <figure className="flex justify-center">
-          <img
-            src={artSrc}
-            alt={artAlt}
-            className="
-            "
-            loading="lazy"
-            decoding="async"
-            sizes="(min-width:1024px) 36vw, (min-width:640px) 56vw, 68vw"
-            draggable={false}
-          />
+          <picture>
+            <source srcSet="/img/countries-eea-sudan.webp" type="image/webp" />
+            <img
+              src="/img/countries-eea-sudan.png"
+              alt={global.artAlt}
+              width={332}
+              height={359}
+              className="h-auto w-[68vw] max-w-[332px] select-none"
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+            />
+          </picture>
         </figure>
-
         <h2
-          id="global-movement-title"
-          className="
-            mt-10 text-center
-            font-black uppercase tracking-tight
-            text-[#003479]
-            leading-[1.05]
-            text-[2.5rem] lg:text-[3.625rem]
-          "
+          id="global-title"
+          className="mt-10 text-center text-[2.5rem] font-black uppercase leading-[1.05] tracking-tight text-brand-navy lg:text-[3.625rem] rtl:leading-snug"
         >
-          {title}
+          {global.title}
         </h2>
-
-        {/* Supporting copy */}
-        <p className="mt-4 text-primary-digital-black text-base font-medium sm:text-lg md:text-xl lg:text-xl text-center">
-          {subtitle}
+        <p className="mx-auto mt-4 max-w-[60ch] text-center text-base font-medium text-primary-digital-black sm:text-lg md:text-xl">
+          {global.subtitle}
         </p>
       </div>
     </section>

@@ -1,124 +1,118 @@
-type Floater = {
-  src: string; // e.g. "/Currency-check.svg"
-  alt?: string; // leave empty if decorative
-  mobile: string; // Tailwind classes for mobile position/size/rotation
-  desktop: string; // Tailwind classes for ≥lg position/size/rotation
-  className?: string; // optional extras (z-index, etc.)
-};
+import { useLanguage } from "../i18n/LanguageContext";
+import { useRate } from "../lib/RateContext";
+import { PAYOUT_CURRENCY, SEND_CURRENCY, formatMoney, recipientAmount } from "../lib/quote";
+import Flag from "./Flag";
+import { BankIcon, ClockIcon } from "./icons";
 
-type Props = {
-  title: string;
-  subtitle: string;
+const EXAMPLE_SEND = 1000;
 
-  onPrimaryHref?: string;
-  onSecondaryHref?: string;
-  primaryLabel?: string;
-  secondaryLabel?: string;
+const cardClass =
+  "absolute z-10 w-[min(62vw,250px)] rounded-2xl bg-white/95 p-4 text-start shadow-[0_18px_40px_rgba(2,6,23,0.16)] ring-1 ring-black/5 backdrop-blur-sm sm:w-[260px]";
 
-  phoneSrc: string;
-  phoneAlt?: string;
+/**
+ * Headline, the two calls to action and the app on a phone, with two cards
+ * that say what the app shows before paying: EUR -> SDG at today's rate, paid
+ * by bank transfer. Without a live rate the first card shows only the currencies.
+ */
+export default function HeroTransfer() {
+  const { copy, links } = useLanguage();
+  const { hero } = copy;
+  const rate = useRate();
+  const received = rate.status === "ready" ? recipientAmount(EXAMPLE_SEND, rate.rate) : null;
 
-  /** EXACTLY 2 floaters for this version */
-  floaters: [Floater, Floater];
-
-  /** width of content container */
-  maxWidthClassName?: string;
-};
-
-export default function HeroTransfer({
-  title,
-  subtitle,
-  onPrimaryHref = "#",
-  onSecondaryHref = "#",
-  primaryLabel = "Create an account",
-  secondaryLabel = "Send money now",
-  phoneSrc,
-  phoneAlt = "App preview",
-  floaters,
-  maxWidthClassName = "max-w-[1200px]",
-}: Props) {
   return (
     <section aria-labelledby="hero-title" className="relative bg-white">
-      <div className={`mx-auto ${maxWidthClassName} px-4 sm:px-6 lg:px-10`}>
-        {/* Copy */}
-        <div className="pt-10 sm:pt-14 text-center">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
+        <div className="pt-10 text-center sm:pt-14">
           <h1
             id="hero-title"
-            className="text-[#003479] font-black tracking-tight
-                        text-[2.5rem] lg:text-[3.625rem]
-                        leading-tight sm:text-[58px]"
+            className="mx-auto max-w-[20ch] text-balance text-[2.5rem] font-black leading-tight tracking-tight text-brand-navy sm:text-[3.25rem] lg:text-[3.625rem] rtl:leading-snug"
           >
-            {title}
+            {hero.title}
           </h1>
-
-          <p className="mt-4 text-primary-digital-black text-base font-medium sm:text-lg md:text-xl lg:text-xl">
-            {subtitle}
+          <p className="mx-auto mt-4 max-w-[60ch] text-pretty text-base font-medium text-primary-digital-black sm:text-lg md:text-xl">
+            {hero.subtitle}
           </p>
-
-          {/* CTAs */}
-          <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
+          <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-4">
             <a
-              href={onPrimaryHref}
-              className="inline-flex items-center justify-center rounded-full px-6 sm:px-8 h-12 text-base font-semibold bg-[#377DFF] text-white shadow-sm hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#377DFF] transition"
+              href={links.signup}
+              className="inline-flex h-12 items-center justify-center rounded-full bg-brand-blue px-6 text-base font-semibold text-white shadow-sm transition hover:opacity-95 sm:px-8"
             >
-              {primaryLabel}
+              {hero.primary}
             </a>
             <a
-              href={onSecondaryHref}
-              className="inline-flex items-center justify-center rounded-full px-6 sm:px-8 h-12 text-base font-semibold border border-[#377DFF] text-[#377DFF] hover:bg-[#377DFF]/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#377DFF] transition"
+              href={links.login}
+              className="inline-flex h-12 items-center justify-center rounded-full border border-brand-blue px-6 text-base font-semibold text-brand-blue transition hover:bg-brand-blue/5 sm:px-8"
             >
-              {secondaryLabel}
+              {hero.secondary}
             </a>
           </div>
         </div>
 
-        {/* Visual stage (absolute positioning area) */}
-        <div className="relative mt-10 sm:mt-14">
-          {/* Fixed responsive height so art never jumps while loading */}
-          <div className="relative flex items-center justify-center">
-            {/* Phone */}
+        {/* Stage: the phone in the middle, the cards on either side of it */}
+        <div className="relative mx-auto mt-10 flex max-w-[760px] justify-center pb-6 sm:mt-14">
+          <picture>
+            <source srcSet="/img/hero-phone.webp" type="image/webp" />
             <img
-              src={phoneSrc}
-              alt={phoneAlt}
-              className="
-              "
+              src="/img/hero-phone.png"
+              alt={hero.phoneAlt}
+              width={368}
+              height={644}
+              className="relative h-auto w-[78vw] max-w-[368px] select-none"
               draggable={false}
-              loading="eager"
-              decoding="async"
+              fetchPriority="high"
             />
+          </picture>
 
-            {/* Floater 1 */}
-            <FloaterImg floater={floaters[0]} />
+          {/* Card 1: what is sent and what arrives (start side, near the top) */}
+          <div
+            className={`${cardClass} start-0 top-[6%] -rotate-3 rtl:rotate-3 sm:start-[2%] lg:-start-[4%] lg:top-[10%]`}
+            aria-hidden="true"
+          >
+            <p className="text-xs font-medium text-neutral-700">{hero.youSend}</p>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <span className="ltr-nums text-lg font-bold text-brand-navy">
+                {formatMoney(EXAMPLE_SEND, SEND_CURRENCY)}
+              </span>
+              <Flag code="EU" size={22} />
+            </div>
+            <div className="my-3 h-px bg-neutral-200" />
+            <p className="text-xs font-medium text-neutral-700">{hero.recipientGets}</p>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <span className="ltr-nums text-lg font-bold text-brand-navy">
+                {received !== null ? formatMoney(received, PAYOUT_CURRENCY) : PAYOUT_CURRENCY}
+              </span>
+              <Flag code="SD" size={22} />
+            </div>
+          </div>
 
-            {/* Floater 2 */}
-            <FloaterImg floater={floaters[1]} />
+          {/* Card 2: how it's paid and when it arrives (end side, near the bottom) */}
+          <div
+            className={`${cardClass} bottom-[4%] end-0 rotate-3 rtl:-rotate-3 sm:end-[2%] lg:-end-[4%] lg:bottom-[14%]`}
+            aria-hidden="true"
+          >
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-mist text-brand-blue">
+                <BankIcon size={20} />
+              </span>
+              <div>
+                <p className="text-xs font-medium text-neutral-700">{hero.payingWith}</p>
+                <p className="text-sm font-bold text-brand-navy">{hero.bankTransfer}</p>
+              </div>
+            </div>
+            <div className="my-3 h-px bg-neutral-200" />
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-mist text-brand-blue">
+                <ClockIcon size={20} />
+              </span>
+              <div>
+                <p className="text-xs font-medium text-neutral-700">{hero.arrives}</p>
+                <p className="text-sm font-bold text-brand-navy">{hero.today}</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-/** Renders one floater with separate mobile/desktop classes */
-function FloaterImg({ floater }: { floater: Floater }) {
-  const decorative = !floater.alt || floater.alt.trim().length === 0;
-  return (
-    <img
-      src={floater.src}
-      alt={decorative ? "" : floater.alt}
-      aria-hidden={decorative}
-      className={`
-        absolute pointer-events-none select-none
-        ${floater.mobile}
-        lg:${floater.desktop}
-        ${floater.className ?? ""}
-        drop-shadow-[0_18px_32px_rgba(2,6,23,0.12)]
-        will-change-transform
-      `}
-      draggable={false}
-      loading="eager"
-      sizes="(min-width:1024px) 22vw, (min-width:640px) 40vw, 56vw"
-      decoding="async"
-    />
   );
 }
