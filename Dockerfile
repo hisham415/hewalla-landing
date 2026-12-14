@@ -12,9 +12,20 @@ RUN npm ci
 # Copy source files
 COPY . .
 
-# Accept build argument and set as environment variable
+# Build settings (Vite reads them at build time). Empty values use the
+# defaults in src/config/links.ts and vite.config.ts.
 ARG VITE_APP_BASE_URL
-ENV VITE_APP_BASE_URL=${VITE_APP_BASE_URL}
+ARG VITE_API_BASE_URL
+ARG VITE_SITE_URL
+ARG VITE_PLAY_STORE_URL
+ARG VITE_APP_STORE_URL
+ARG VITE_QR_TARGET_URL
+ENV VITE_APP_BASE_URL=${VITE_APP_BASE_URL} \
+    VITE_API_BASE_URL=${VITE_API_BASE_URL} \
+    VITE_SITE_URL=${VITE_SITE_URL} \
+    VITE_PLAY_STORE_URL=${VITE_PLAY_STORE_URL} \
+    VITE_APP_STORE_URL=${VITE_APP_STORE_URL} \
+    VITE_QR_TARGET_URL=${VITE_QR_TARGET_URL}
 
 # Build the app
 RUN npm run build

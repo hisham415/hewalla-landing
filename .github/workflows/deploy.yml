@@ -21,6 +21,11 @@ jobs:
         run: |
           docker build \
             --build-arg VITE_APP_BASE_URL=https://app.hewalla.com \
+            --build-arg VITE_API_BASE_URL=https://dev-api.hewalla.com \
+            --build-arg VITE_SITE_URL=https://landing.hewalla.com \
+            --build-arg VITE_PLAY_STORE_URL="${{ vars.VITE_PLAY_STORE_URL }}" \
+            --build-arg VITE_APP_STORE_URL="${{ vars.VITE_APP_STORE_URL }}" \
+            --build-arg VITE_QR_TARGET_URL="${{ vars.VITE_QR_TARGET_URL }}" \
             -t hewalla-landing:latest .
 
       - name: Save Docker image

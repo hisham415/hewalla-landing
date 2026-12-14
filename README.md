@@ -1,75 +1,74 @@
-# React + TypeScript + Vite
+# Hewala landing page
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The public landing page for Hewala (send money from Europe to Sudan). One page, in English and Arabic, served at https://landing.hewalla.com.
 
-Currently, two official plugins are available:
+Built with React 19, Vite 7, Tailwind CSS 4 and the React Compiler.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Run it
 
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev        # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Checks
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npx tsc -b         # types
+npm run lint       # ESLint
+npx vitest run     # unit tests (amount parsing, fees, links, translations)
+npm run build      # production build in dist/
 ```
+
+## What is on the page
+
+| Section | File | Notes |
+|---|---|---|
+| Header | `src/components/StickyHeader.tsx` | Section links, language switch, log in / sign up |
+| Hero | `src/components/HeroTransfer.tsx` | Shows the live rate when the API answers |
+| Rate calculator | `src/components/RateCalculator.tsx` | Live EUR to SDG rate and fee from the API |
+| How it works | `src/components/HowItWorks.tsx` | |
+| Receive methods | `src/components/ReceiveMethods.tsx` | Bank account now; wallet and door to door "coming soon" |
+| Why Hewala | `src/components/WhyHewala.tsx` | |
+| App promo | `src/components/AppPromoHero.tsx` | Store badges, QR code made in the browser |
+| FAQ | `src/components/Faq.tsx` | Also adds FAQ data for search engines |
+| Help | `src/components/HelpContact.tsx` | WhatsApp and email |
+| Footer | `src/components/FooterLegal.tsx` | Regulatory text, legal links |
+
+All text is in `src/i18n/en.ts` and `src/i18n/ar.ts`. Both files must have the same keys; `npx vitest run` checks that.
+
+Language: `?lang=ar` or `?lang=en` in the URL, then the visitor's last choice, then the browser language. Links to the web app pass the language on as `?lng=`.
+
+## Live rate and fee
+
+The calculator calls two public API endpoints, no login needed:
+
+- `GET api/Rate/pair?fromCurrency=EUR&toCurrency=SDG`: the fixed customer rate
+- `GET api/belmoney/fee?amount=…`: the fee in EUR for an amount
+
+The customer pays the amount plus the fee. If the API does not answer, the page says so and offers "Try again"; the rest of the page still works.
+
+## Settings
+
+Set these at build time (in the Docker build or the shell). All are optional.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `VITE_APP_BASE_URL` | `https://app.hewalla.com` | Web app for log in, sign up and legal pages |
+| `VITE_API_BASE_URL` | `https://dev-api.hewalla.com` | API for the rate and fee |
+| `VITE_SITE_URL` | `https://landing.hewalla.com` | This site's address, used in link previews and search tags |
+| `VITE_PLAY_STORE_URL` | none | Google Play link; without it the badge says "Coming soon" |
+| `VITE_APP_STORE_URL` | none | App Store link; without it the badge says "Coming soon" |
+| `VITE_QR_TARGET_URL` | web app sign-up page | Where the QR code points |
+
+`VITE_SITE_URL` is read from the shell environment only, not from `.env` files.
+
+The store links and QR target come from GitHub repository variables of the same names (Settings → Secrets and variables → Actions → Variables).
+
+## Deploy
+
+Pushing to `main` builds the Docker image and deploys it (`.github/workflows/deploy.yml`). The container serves the site with `nginx.conf`; the server's own nginx uses `nginx-site.conf` for landing.hewalla.com.
+
+## Images
+
+Served images are in `public/img/`. Their originals are in `design-sources/` (not deployed); see `design-sources/README.md`.
