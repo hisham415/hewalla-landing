@@ -1,6 +1,6 @@
 # Hewala landing page
 
-The public landing page for Hewala (send money from Europe to Sudan). One page, in English and Arabic, served at https://landing.hewalla.com.
+The public landing page for Hewala (send money from Europe to Sudan). One page, in English and Arabic, served at https://www.hewalla.com.
 
 Built with React 19, Vite 7, Tailwind CSS 4 and the React Compiler.
 
@@ -56,7 +56,7 @@ Set these at build time (in the Docker build or the shell). All are optional.
 |---|---|---|
 | `VITE_APP_BASE_URL` | `https://app.hewalla.com` | Web app for log in, sign up and legal pages |
 | `VITE_API_BASE_URL` | `https://dev-api.hewalla.com` | API for the rate and fee |
-| `VITE_SITE_URL` | `https://landing.hewalla.com` | This site's address, used in link previews and search tags |
+| `VITE_SITE_URL` | `https://www.hewalla.com` | This site's address, used in link previews and search tags |
 | `VITE_PLAY_STORE_URL` | none | Google Play link; without it the badge says "Coming soon" |
 | `VITE_APP_STORE_URL` | none | App Store link; without it the badge says "Coming soon" |
 | `VITE_QR_TARGET_URL` | web app sign-up page | Where the QR code points |
@@ -67,7 +67,11 @@ The store links and QR target come from GitHub repository variables of the same 
 
 ## Deploy
 
-Pushing to `main` builds the Docker image and deploys it (`.github/workflows/deploy.yml`). The container serves the site with `nginx.conf`; the server's own nginx uses `nginx-site.conf` for landing.hewalla.com.
+Pushing to `main` builds the Docker image and deploys it (`.github/workflows/deploy.yml`). The container (port 8002) serves the site with `nginx.conf`.
+
+The server's own nginx sends www.hewalla.com to that container. That config is `nginx-hewalla-com.conf` in the **bouraq-web** repo, because the website deploy rewrites it on every run; change it there. `/belmoney-terms.pdf` and the Google verification file are still served from `/var/www/hewalla.com/html` on the server.
+
+`nginx-site.conf` here is for landing.hewalla.com, which has no DNS record.
 
 ## Images
 
